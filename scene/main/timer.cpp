@@ -59,18 +59,36 @@ void Timer::_notification(int p_what) {
 
 			switch (timer_process_type) {
 				case TIMER_PROCESS_TYPE_TIME: {
-					if (ignore_time_scale) {
-						time_left -= Engine::get_singleton()->get_process_step();
-					} else {
-						time_left -= get_process_delta_time();
+				    if(clock_mode_count == false){
+					    if (ignore_time_scale) {
+					    	time_left -= Engine::get_singleton()->get_process_step();
+					    } else {
+					    	time_left -= get_process_delta_time();
+					    }
+					} else if(clock_mode_count == true){
+					     if (ignore_time_scale) {
+					    	time_left += Engine::get_singleton()->get_process_step();
+					     } else {
+					    	time_left += get_process_delta_time();
+					    }
+					
 					}
+					
 				} break;
+				
+				
+				
 				case TIMER_PROCESS_TYPE_FRAMES: {
-					time_left -= 1;
+				    if(clock_mode_count == true){
+				            time_left += 1;
+				    }
+				     else if(clock_mode_count == false){
+				        	time_left -= 1;
+				    }
 				} break;
 			}
 
-			if (time_left < 0) {
+			if (time_left < 0 && clock_mode_count == false) {
 				if (!one_shot) {
 					time_left += wait_time;
 				} else {
@@ -88,18 +106,40 @@ void Timer::_notification(int p_what) {
 
 			switch (timer_process_type) {
 				case TIMER_PROCESS_TYPE_TIME: {
-					if (ignore_time_scale) {
-						time_left -= Engine::get_singleton()->get_process_step();
-					} else {
-						time_left -= get_physics_process_delta_time();
-					}
-				} break;
+				    if(clock_mode_count == false){
+					    if (ignore_time_scale) {
+						    time_left -= Engine::get_singleton()->get_process_step();
+					    } else {
+						    time_left -= get_physics_process_delta_time();
+					    }
+					 } else if(clock_mode_count == true){
+					    if (ignore_time_scale) {
+						        time_left += Engine::get_singleton()->get_process_step();
+					        } else {
+						        time_left += get_physics_process_delta_time();
+					        }
+					 
+					 
+					 }
+				    } break;
+				
+				
 				case TIMER_PROCESS_TYPE_FRAMES: {
-					time_left -= 1;
+				    if(clock_mode_count == true){
+				        time_left += 1;
+				    }
+				    else if(clock_mode_count == false){
+					    time_left -= 1;
+					}
+					
 				} break;
+			
+			
 			}
 
-			if (time_left < 0) {
+
+
+			if (time_left < 0 && clock_mode_count == false) {
 				if (!one_shot) {
 					time_left += wait_time;
 				} else {
@@ -134,6 +174,18 @@ bool Timer::is_one_shot() const {
 	return one_shot;
 }
 
+
+void Timer::stop_watch(bool count_up) {
+   ERR_FAIL_COND_MSG(processing,"Counting direction is not allowed to change during runtime!");
+    clock_mode_count = count_up;
+}
+	
+bool Timer::dir_count() const{
+    return clock_mode_count;
+}
+
+
+
 void Timer::set_autostart(bool p_start) {
 	autostart = p_start;
 }
@@ -145,10 +197,19 @@ bool Timer::has_autostart() const {
 void Timer::start(double p_time) {
 	ERR_FAIL_COND_MSG(!is_inside_tree(), "Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.");
 
+	
 	if (p_time > 0) {
 		set_wait_time(p_time);
 	}
-	time_left = wait_time;
+	
+	
+	if(clock_mode_count == true){
+	    time_left = 0.0;
+	}
+	else{
+	
+	    time_left = wait_time;
+	}
 	_set_process(true);
 }
 
@@ -180,6 +241,10 @@ bool Timer::is_ignoring_time_scale() {
 }
 
 bool Timer::is_stopped() const {
+    if(clock_mode_count == true){
+        return !processing;
+    }
+    
 	return get_time_left() <= 0;
 }
 
@@ -269,6 +334,11 @@ void Timer::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("set_one_shot", "enable"), &Timer::set_one_shot);
 	ClassDB::bind_method(D_METHOD("is_one_shot"), &Timer::is_one_shot);
+	
+	
+	ClassDB::bind_method(D_METHOD("stop_watch", "enable"), &Timer::stop_watch);
+	ClassDB::bind_method(D_METHOD("dir_count"), &Timer::dir_count);
+
 
 	ClassDB::bind_method(D_METHOD("set_autostart", "enable"), &Timer::set_autostart);
 	ClassDB::bind_method(D_METHOD("has_autostart"), &Timer::has_autostart);
@@ -297,6 +367,9 @@ void Timer::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "process_callback", PROPERTY_HINT_ENUM, "Physics,Idle"), "set_timer_process_callback", "get_timer_process_callback");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "process_type", PROPERTY_HINT_ENUM, "Time,Frames"), "set_timer_process_type", "get_timer_process_type");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "wait_time", PROPERTY_HINT_RANGE, "0.001,4096,0.001,or_greater,exp,suffix:s"), "set_wait_time", "get_wait_time");
+	
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "count_up"), "stop_watch", "dir_count");
+	
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "one_shot"), "set_one_shot", "is_one_shot");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "autostart"), "set_autostart", "has_autostart");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "paused", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "set_paused", "is_paused");

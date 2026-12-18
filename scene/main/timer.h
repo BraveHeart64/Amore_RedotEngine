@@ -48,6 +48,7 @@ class Timer : public Node {
 	bool autostart = false;
 	bool processing = false;
 	bool paused = false;
+	bool clock_mode_count = false;
 	bool ignore_time_scale = false;
 
 	double time_left = -1.0;
@@ -75,6 +76,9 @@ public:
 
 	void set_one_shot(bool p_one_shot);
 	bool is_one_shot() const;
+	
+	void stop_watch(bool count_up);
+	bool dir_count() const;
 
 	void set_autostart(bool p_start);
 	bool has_autostart() const;
