@@ -204,7 +204,12 @@ void Timer::start(double p_time) {
 	
 	
 	if(clock_mode_count == true){
-	    time_left = 0.0;
+	    if(p_time > 0){
+	        time_left = p_time; //0.0
+	    }
+	    else if(p_time <= 0){
+	        time_left = 0.0;
+	    }
 	}
 	else{
 	

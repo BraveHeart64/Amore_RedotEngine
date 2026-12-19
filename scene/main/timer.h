@@ -83,7 +83,7 @@ public:
 	void set_autostart(bool p_start);
 	bool has_autostart() const;
 
-	void start(double p_time = -1);
+	void start(double p_time = 0);//-1
 	void stop();
 
 	void set_paused(bool p_paused);
